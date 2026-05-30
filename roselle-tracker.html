@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roselle Tracker">
+<meta name="theme-color" content="#0a1628">
+<title>Roselle Launch Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a1628;
+  --surface: #111e35;
+  --surface2: #162540;
+  --surface3: #1d2f4e;
+  --accent: #e8a94a;
+  --accent2: #4ecb8d;
+  --accent3: #e85a5a;
+  --text: #f0ede8;
+  --text2: #8fa3be;
+  --text3: #4a6080;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+
+/* APP SHELL */
+.app { display: flex; flex-direction: column; height: 100vh; height: -webkit-fill-available; }
+
+/* TOP BAR */
+.topbar { padding: env(safe-area-inset-top, 16px) 20px 0; background: var(--bg); flex-shrink: 0; }
+.topbar-inner { padding-bottom: 16px; border-bottom: 0.5px solid var(--border); }
+.app-title { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.app-product { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1; }
+.app-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* PROGRESS HERO */
+.progress-hero { padding: 16px 20px; background: var(--bg); flex-shrink: 0; }
+.pct-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.pct-big { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 700; color: var(--text); }
+.pct-label { font-size: 12px; color: var(--text2); }
+.main-track { height: 6px; background: var(--surface3); border-radius: 100px; overflow: hidden; margin-bottom: 14px; }
+.main-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+.stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat-pill { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
+.stat-n { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); }
+.stat-l { font-size: 10px; color: var(--text2); margin-top: 1px; line-height: 1.3; }
+.stat-n.danger { color: var(--accent3); }
+.stat-n.good { color: var(--accent2); }
+
+/* NAV TABS */
+.nav-tabs { display: flex; padding: 0 20px; gap: 0; border-bottom: 0.5px solid var(--border); background: var(--bg); flex-shrink: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab { font-size: 12px; font-weight: 500; color: var(--text2); padding: 10px 14px; white-space: nowrap; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; flex-shrink: 0; }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* SCROLL AREA */
+.scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px env(safe-area-inset-bottom, 16px); }
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* PHASE CARDS */
+.phase-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+.phase-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.phase-emoji { font-size: 16px; flex-shrink: 0; }
+.phase-info { flex: 1; min-width: 0; }
+.phase-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.phase-prog { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.phase-bar-wrap { width: 50px; flex-shrink: 0; }
+.phase-bar-track { height: 4px; background: var(--surface3); border-radius: 100px; overflow: hidden; }
+.phase-bar-fill { height: 100%; border-radius: 100px; background: var(--accent2); transition: width 0.3s; }
+.phase-pct-text { font-size: 10px; color: var(--text2); text-align: right; margin-top: 3px; }
+.phase-chev { font-size: 12px; color: var(--text3); transition: transform 0.2s; flex-shrink: 0; }
+.phase-card.open .phase-chev { transform: rotate(180deg); }
+.phase-tasks { display: none; border-top: 0.5px solid var(--border); }
+.phase-card.open .phase-tasks { display: block; }
+
+/* TASK ROWS */
+.task-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-bottom: 0.5px solid var(--border); cursor: pointer; transition: background 0.1s; active-background: var(--surface2); }
+.task-item:last-child { border-bottom: none; }
+.task-item:active { background: var(--surface2); }
+.cb { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--text3); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.cb.done { background: var(--accent2); border-color: var(--accent2); }
+.cb.done::after { content: ''; display: block; width: 5px; height: 9px; border: 2px solid #0a1628; border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+.task-body { flex: 1; min-width: 0; }
+.task-name { font-size: 13px; color: var(--text); line-height: 1.45; }
+.task-name.done { color: var(--text3); text-decoration: line-through; }
+.task-hint { font-size: 11px; color: var(--text2); margin-top: 3px; line-height: 1.4; }
+.task-badge { flex-shrink: 0; font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 100px; margin-top: 2px; }
+.badge-critical { background: rgba(232,90,90,0.15); color: #e85a5a; }
+.badge-legal { background: rgba(130,110,220,0.15); color: #a090e0; }
+.badge-science { background: rgba(78,203,141,0.2); color: #4ecb8d; }
+.badge-brand { background: rgba(232,169,74,0.15); color: var(--accent); }
+.badge-market { background: rgba(74,169,232,0.15); color: #4ab0e8; }
+.badge-ops { background: rgba(160,140,120,0.15); color: #b0a090; }
+
+/* INSTALL BANNER */
+.install-banner { margin: 0 16px 10px; background: var(--surface); border: 0.5px solid var(--border2); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; }
+.install-icon { font-size: 22px; flex-shrink: 0; }
+.install-text { flex: 1; }
+.install-title { font-size: 13px; font-weight: 500; color: var(--text); }
+.install-sub { font-size: 11px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+.install-close { font-size: 18px; color: var(--text3); cursor: pointer; padding: 4px; flex-shrink: 0; }
+
+/* FILTER BAR */
+.filter-bar { display: flex; gap: 6px; padding: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-btn { font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 100px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s; }
+.filter-btn.active { background: var(--accent); border-color: var(--accent); color: #0a1628; }
+
+/* COMPLETION SCREEN */
+.complete-banner { background: linear-gradient(135deg, var(--surface), var(--surface2)); border: 0.5px solid rgba(78,203,141,0.3); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 10px; }
+.complete-icon { font-size: 36px; margin-bottom: 8px; }
+.complete-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--accent2); }
+.complete-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="app-title">Launch tracker</div>
+      <div class="app-product">Roselle Drink</div>
+      <div class="app-sub">Cholesterol · Sri Lanka · Shahid Ahamed</div>
+    </div>
+  </div>
+
+  <div class="progress-hero">
+    <div class="pct-row">
+      <div class="pct-big" id="pct-big">0%</div>
+      <div class="pct-label">to launch</div>
+    </div>
+    <div class="main-track"><div class="main-fill" id="main-fill" style="width:0%"></div></div>
+    <div class="stats-strip">
+      <div class="stat-pill"><div class="stat-n good" id="s-done">0</div><div class="stat-l">done</div></div>
+      <div class="stat-pill"><div class="stat-n" id="s-left">0</div><div class="stat-l">left</div></div>
+      <div class="stat-pill"><div class="stat-n danger" id="s-crit">0</div><div class="stat-l">critical left</div></div>
+      <div class="stat-pill"><div class="stat-n" id="s-phases">0</div><div class="stat-l">phases done</div></div>
+    </div>
+  </div>
+
+  <div class="nav-tabs" id="nav-tabs">
+    <div class="nav-tab active" onclick="setView('all',this)">All phases</div>
+    <div class="nav-tab" onclick="setView('critical',this)">Critical only</div>
+    <div class="nav-tab" onclick="setView('pending',this)">Pending</div>
+    <div class="nav-tab" onclick="setView('done',this)">Completed</div>
+  </div>
+
+  <div class="scroll-area" id="scroll-area">
+    <div id="install-banner" class="install-banner">
+      <div class="install-icon">📱</div>
+      <div class="install-text">
+        <div class="install-title">Add to home screen</div>
+        <div class="install-sub">iPhone: tap Share → Add to Home Screen. Android: tap Menu → Add to Home Screen.</div>
+      </div>
+      <div class="install-close" onclick="document.getElementById('install-banner').style.display='none'">✕</div>
+    </div>
+    <div id="phases-container"></div>
+  </div>
+
+</div>
+
+<script>
+const PHASES = [
+  { id:"foundation", name:"Foundation & agreements", emoji:"📋", tasks:[
+    { id:"t1", name:"Commercialisation agreement signed by all three parties", hint:"Shahid, Anuththara, witness — all signed", tag:"critical" },
+    { id:"t2", name:"Company name decided and availability checked", hint:"Check at drc.gov.lk — broad enough to cover food, bamboo, gems", tag:"brand" },
+    { id:"t3", name:"Brand name decided for beverage", hint:"Separate from company name — goes on the bottle", tag:"brand" },
+    { id:"t4", name:"Product name decided", hint:"e.g. Roselle Cholesterol Drink — simple and clear", tag:"brand" },
+    { id:"t5", name:"Research paper publication status confirmed", hint:"Ask Anuththara — if published, you can reference it commercially", tag:"science" },
+  ]},
+  { id:"setup", name:"Equipment & production space", emoji:"🔧", tasks:[
+    { id:"t6", name:"All equipment acquired and operational", hint:"Bottles, caps, extraction, measuring, heating equipment", tag:"ops" },
+    { id:"t7", name:"Dedicated production space arranged and cleaned", hint:"Separate food-grade area — local authority will inspect", tag:"critical" },
+    { id:"t8", name:"All raw materials purchased", hint:"Hibiscus (Roselle), water, preservatives, other ingredients", tag:"ops" },
+    { id:"t9", name:"Consistent raw material supplier locked in", hint:"Same quality hibiscus every batch — reliability matters", tag:"ops" },
+    { id:"t10", name:"Food hygiene standards in place", hint:"Clean surfaces, food-safe gloves, hair nets, no cross-contamination", tag:"critical" },
+  ]},
+  { id:"development", name:"Sample batch development", emoji:"🧪", tasks:[
+    { id:"t11", name:"Zoom session 1 — full process walkthrough with Anuththara", hint:"Record with her permission for future reference", tag:"science" },
+    { id:"t12", name:"Zoom session 2 — first trial batch made live", hint:"Make the first batch with her watching in real time", tag:"science" },
+    { id:"t13", name:"First sample batch produced (20 bottles)", hint:"Follow formulation exactly — do not improvise", tag:"science" },
+    { id:"t14", name:"Taste, colour, smell quality check done", hint:"Document every observation in writing", tag:"science" },
+    { id:"t15", name:"Zoom session 3 — review first batch with Anuththara", hint:"Get her sign-off that product matches research standard", tag:"science" },
+    { id:"t16", name:"Refined batch produced and formulation locked", hint:"No more changes to the recipe after this point", tag:"critical" },
+    { id:"t17", name:"Production SOP written down step by step", hint:"So you can make it consistently without calling her every time", tag:"science" },
+  ]},
+  { id:"legal", name:"Legal & business registration", emoji:"🏛️", tasks:[
+    { id:"t18", name:"PVT LTD company registered at drc.gov.lk", hint:"Nature of business: food & beverage, bamboo products, gemstones", tag:"legal" },
+    { id:"t19", name:"Certificate of Incorporation received", hint:"Keep original safe — needed for bank account and all licenses", tag:"legal" },
+    { id:"t20", name:"TIN number obtained from Inland Revenue Department", hint:"Mandatory for any registered company in Sri Lanka", tag:"legal" },
+    { id:"t21", name:"Business bank account opened under company name", hint:"Bring Certificate of Incorporation + Articles of Association + NIC", tag:"legal" },
+    { id:"t22", name:"Local Authority Trade License applied for", hint:"Municipal Council or Pradeshiya Sabha — they inspect your premises", tag:"legal" },
+    { id:"t23", name:"Local Authority Trade License received", hint:"Required before legally operating a food business", tag:"critical" },
+    { id:"t24", name:"Trademark registered at NIPO", hint:"Brand name and logo — register as early as possible", tag:"legal" },
+    { id:"t25", name:"NGJA gem license obtained", hint:"National Gem and Jewellery Authority — mandatory for gem trading", tag:"legal" },
+  ]},
+  { id:"slsi", name:"SLSI certification", emoji:"🏅", tasks:[
+    { id:"t26", name:"SLSI application submitted", hint:"Sri Lanka Standards Institution — 3 to 6 months. Start immediately.", tag:"critical" },
+    { id:"t27", name:"Product samples submitted to SLSI lab", hint:"They test your product against SLS standards for beverages", tag:"critical" },
+    { id:"t28", name:"Food safety and hygiene inspection passed", hint:"SLSI and local authority will inspect your production space", tag:"critical" },
+    { id:"t29", name:"Health claim wording confirmed and approved", hint:"Cannot say 'reduces cholesterol' — must say 'may support healthy cholesterol levels'", tag:"legal" },
+    { id:"t30", name:"SLSI certification received", hint:"SLS mark can now go on label. Cannot legally sell without this.", tag:"critical" },
+  ]},
+  { id:"testing", name:"Lab testing & shelf life", emoji:"🔬", tasks:[
+    { id:"t31", name:"Nutritional analysis submitted to ITI Colombo", hint:"Industrial Technology Institute, Colombo 07. Budget LKR 15,000–30,000.", tag:"science" },
+    { id:"t32", name:"Nutritional analysis results received", hint:"Energy, protein, fat, carbs, sugars, sodium per 100ml for your label", tag:"science" },
+    { id:"t33", name:"Accelerated shelf life testing submitted to ITI", hint:"ASLT — 4 to 8 weeks. Tells you your legal expiry date. Budget LKR 20,000–50,000.", tag:"critical" },
+    { id:"t34", name:"Shelf life result received and expiry date determined", hint:"This number goes on every bottle — cannot print labels without it", tag:"critical" },
+    { id:"t35", name:"Microbiological safety testing completed", hint:"Test for pathogens — required for SLSI and your protection", tag:"science" },
+  ]},
+  { id:"branding", name:"Label & packaging design", emoji:"🎨", tasks:[
+    { id:"t36", name:"Label design concept created", hint:"Premium, clean, health-focused. Hibiscus visual. Must not look cheap.", tag:"brand" },
+    { id:"t37", name:"All mandatory label elements included", hint:"Product name, 200ml, ingredients, nutrition panel, best before, address, batch no, storage", tag:"critical" },
+    { id:"t38", name:"Sinhala and Tamil translations added to label", hint:"Required by Sri Lanka Food Act for locally sold products", tag:"legal" },
+    { id:"t39", name:"SLS mark placement confirmed on label", hint:"Can only add after SLSI certification is received", tag:"legal" },
+    { id:"t40", name:"Label print-ready artwork finalised", hint:"Send to printer only after SLSI received and all fields confirmed", tag:"brand" },
+    { id:"t41", name:"Bottle and cap supplier confirmed", hint:"Food-grade 200ml glass or PET bottles — consistent supply needed", tag:"ops" },
+    { id:"t42", name:"First label print batch ordered", hint:"Small run first — confirm colours and quality before large quantity", tag:"ops" },
+  ]},
+  { id:"market", name:"Market validation & sampling", emoji:"🛒", tasks:[
+    { id:"t43", name:"50 sample bottles given to target consumers", hint:"Health-conscious adults 35+, people with cholesterol issues. Colombo first.", tag:"market" },
+    { id:"t44", name:"Feedback collected from sample recipients", hint:"Taste, packaging, price expectation, would they buy it?", tag:"market" },
+    { id:"t45", name:"Retail selling price decided", hint:"Cost of goods + royalty + margin. Compare with similar drinks on shelf.", tag:"market" },
+    { id:"t46", name:"First retail target list made", hint:"Health stores, pharmacies, supermarkets, wellness cafes in Colombo", tag:"market" },
+    { id:"t47", name:"5 pilot retail partners confirmed", hint:"Get 3–5 shops to agree to stock before first commercial batch", tag:"market" },
+    { id:"t48", name:"Retailer pricing and payment terms agreed", hint:"SL retailers typically take 25–40% margin — know your numbers", tag:"market" },
+  ]},
+  { id:"launch", name:"First commercial batch & launch", emoji:"🚀", tasks:[
+    { id:"t49", name:"First commercial batch produced", hint:"Only after SLSI certification in hand. Proper labels. Batch number recorded.", tag:"critical" },
+    { id:"t50", name:"Batch quality check before distribution", hint:"Taste, seal, label, fill level — check every bottle", tag:"ops" },
+    { id:"t51", name:"First delivery made to retail partners", hint:"Invoice, delivery note, batch records — document from day one", tag:"ops" },
+    { id:"t52", name:"Monthly sales tracking sheet set up", hint:"Shared with Anuththara per agreement. Units, net sales, royalty due.", tag:"legal" },
+    { id:"t53", name:"Social media presence launched", hint:"Instagram and Facebook minimum. The science story, lifestyle content.", tag:"market" },
+    { id:"t54", name:"First royalty payment made to Anuththara", hint:"Within 15 days of end of first sales month — per signed agreement", tag:"legal" },
+  ]},
+];
+
+let state = {};
+let currentView = 'all';
+
+function save() { try { localStorage.setItem('roselle_v2', JSON.stringify(state)); } catch(e) {} }
+function load() { try { const d = localStorage.getItem('roselle_v2'); if(d) state = JSON.parse(d); } catch(e) {} }
+
+function toggle(id, e) {
+  e.stopPropagation();
+  state[id] = !state[id];
+  save();
+  render();
+}
+
+function togglePhase(id) {
+  const el = document.getElementById('ph-' + id);
+  if(el) el.classList.toggle('open');
+}
+
+function setView(v, el) {
+  currentView = v;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render() {
+  const allTasks = PHASES.flatMap(p => p.tasks);
+  const total = allTasks.length;
+  const done = allTasks.filter(t => state[t.id]).length;
+  const critLeft = allTasks.filter(t => t.tag === 'critical' && !state[t.id]).length;
+  const phsDone = PHASES.filter(p => p.tasks.every(t => state[t.id])).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+
+  document.getElementById('pct-big').textContent = pct + '%';
+  document.getElementById('main-fill').style.width = pct + '%';
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = total - done;
+  document.getElementById('s-crit').textContent = critLeft;
+  document.getElementById('s-crit').className = 'stat-n ' + (critLeft > 0 ? 'danger' : 'good');
+  document.getElementById('s-phases').textContent = phsDone;
+
+  const container = document.getElementById('phases-container');
+  const existing = {};
+  container.querySelectorAll('.phase-card').forEach(el => { existing[el.id] = el.classList.contains('open'); });
+  container.innerHTML = '';
+
+  if(pct === 100) {
+    container.innerHTML = '<div class="complete-banner"><div class="complete-icon">🎉</div><div class="complete-title">Ready to launch!</div><div class="complete-sub">All 54 steps complete. Time to sell Roselle Drink, Shahid.</div></div>';
+    return;
+  }
+
+  PHASES.forEach(phase => {
+    const pDone = phase.tasks.filter(t => state[t.id]).length;
+    const pTotal = phase.tasks.length;
+    const pPct = pTotal ? Math.round(pDone / pTotal * 100) : 0;
+
+    let visibleTasks = phase.tasks;
+    if(currentView === 'critical') visibleTasks = phase.tasks.filter(t => t.tag === 'critical');
+    else if(currentView === 'pending') visibleTasks = phase.tasks.filter(t => !state[t.id]);
+    else if(currentView === 'done') visibleTasks = phase.tasks.filter(t => state[t.id]);
+
+    if(visibleTasks.length === 0) return;
+
+    const card = document.createElement('div');
+    card.className = 'phase-card' + (existing['ph-' + phase.id] ? ' open' : '');
+    card.id = 'ph-' + phase.id;
+
+    card.innerHTML = `
+      <div class="phase-head" onclick="togglePhase('${phase.id}')">
+        <div class="phase-emoji">${phase.emoji}</div>
+        <div class="phase-info">
+          <div class="phase-name">${phase.name}</div>
+          <div class="phase-prog">${pDone} of ${pTotal} completed</div>
+        </div>
+        <div class="phase-bar-wrap">
+          <div class="phase-bar-track"><div class="phase-bar-fill" style="width:${pPct}%"></div></div>
+          <div class="phase-pct-text">${pPct}%</div>
+        </div>
+        <div class="phase-chev">▾</div>
+      </div>
+      <div class="phase-tasks">
+        ${visibleTasks.map(t => `
+          <div class="task-item" onclick="toggle('${t.id}', event)">
+            <div class="cb ${state[t.id] ? 'done' : ''}"></div>
+            <div class="task-body">
+              <div class="task-name ${state[t.id] ? 'done' : ''}">${t.name}</div>
+              <div class="task-hint">${t.hint}</div>
+            </div>
+            <div class="task-badge badge-${t.tag}">${t.tag}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+load();
+render();
+</script>
+</body>
+</html>
